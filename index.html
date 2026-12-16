@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From factory footage to robot POV · Press loading</title>
+<meta name="description" content="Watch a simulated humanoid load six rings onto three press fixtures. Compare the original recording with the robot’s eye view, wrist cameras and contact measurements.">
+<meta name="theme-color" content="#f7f8f6"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230b534b'/%3E%3Ccircle cx='14' cy='20' r='9' fill='none' stroke='white' stroke-width='3'/%3E%3Ccircle cx='26' cy='20' r='9' fill='none' stroke='%238eefce' stroke-width='3'/%3E%3C/svg%3E">
+<link href="style.css" rel="stylesheet">
+</head><body>
+<header><div class="wrap bar">
+<a class="brand" href="#replay" aria-label="Press loading, return to replay"><svg width="41" height="32" viewBox="0 0 41 32" fill="none" aria-hidden="true"><circle cx="14" cy="16" r="11.5" stroke="currentColor" stroke-width="3.6"/><circle cx="27" cy="16" r="11.5" stroke="#008571" stroke-width="3.6"/></svg> Press loading</a>
+<nav aria-label="Sections"><a href="#source">Source</a><a href="#grasp">Grasp</a><a href="#results">Results</a></nav>
+<a class="save" href="replay.mp4" download="Press-loading.mp4"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Download replay</a>
+</div></header>
+<main class="wrap">
+<section id="replay" class="intro">
+<div class="introtext">
+<h1>From factory footage to robot POV</h1>
+<p>One eight-second recording guided a full-body simulation. The robot stacks six rings on three pins, then presses the two outer controls.</p>
+</div>
+<figure>
+<div class="viewbar"><div class="views" role="group" aria-label="Main replay camera"><button data-view="replay" aria-pressed="true">All views</button><button data-view="external" aria-pressed="false">Full body</button><button data-view="pov" aria-pressed="false">Robot POV</button></div><span class="engine">MuJoCo physics &nbsp; / &nbsp; Blender rendering</span></div>
+<div class="player mainfilm" id="mainplayer" data-kind="main">
+<video muted playsinline loop preload="auto" controls aria-label="Synchronized external, head and wrist camera views of the simulated robot" poster="replay.jpg"><source src="replay-small.mp4" media="(max-width: 650px)" type="video/mp4"><source src="replay.mp4" type="video/mp4"></video>
+</div>
+<figcaption class="live"><span><b>Simulated foot load</b><span class="long"> · Both feet stay planted as the robot reaches.</span></span>
+<div class="load" aria-label="Live vertical foot forces"><span>Left <b id="lf"></b></span><div class="meter"><i></i></div><span><b id="rf"></b> Right</span></div></figcaption>
+</figure>
+</section>
+<section id="source" class="section">
+<div class="sectionhead"><div><div class="eyebrow">01 &nbsp; / &nbsp; Source comparison</div><h2>How closely does it match?</h2></div>
+<p>A virtual camera approximates the angle of the factory recording. Compare where the hands reach and when they withdraw.</p></div>
+<div class="player compare" data-kind="source">
+<video muted playsinline loop preload="metadata" controls poster="matched.jpg" aria-label="Factory video and same-angle reconstruction"><source src="matched-small.mp4" media="(max-width: 650px)" type="video/mp4"><source src="matched.mp4" type="video/mp4"></video>
+</div>
+<div class="moments" aria-label="Pause the comparison at a specific moment">
+<button data-frame="34"><time>1.42 s</time> First pair</button>
+<button data-frame="110"><time>4.59 s</time> Right tray</button>
+<button data-frame="167"><time>6.97 s</time> Final pair</button>
+<button data-frame="189"><time>7.88 s</time> Outer controls</button>
+</div>
+<p class="note">The worker’s hands and the machine hide some transfers. The six-ring sequence is one interpretation of the footage. The recording ends before a complete press cycle is visible.</p>
+</section>
+<section id="grasp" class="section split">
+<div class="copy"><div class="eyebrow">02 &nbsp; / &nbsp; Wrist cameras</div><h2>What holds the rings?</h2>
+<p>Two pads squeeze each ring. Gravity and friction determine whether it stays in the grip. No ring is attached to the robot.</p>
+<p>With the jaws held open, the same reaches placed <strong>zero of six</strong> rings.</p>
+</div>
+<figure><div class="player wrist" data-kind="wrist">
+<video muted playsinline loop controls preload="metadata" poster="wrist.jpg" aria-label="Slow motion inspection of both robot grippers with simulated force in newtons"><source src="wrist.mp4" type="video/mp4"></video></div>
+<figcaption>Playback starts at half speed. Each trace shows the weaker of the two opposing pad forces in newtons. Zero means there is no two-sided grip on a ring.</figcaption></figure>
+</section>
+<section id="results" class="section">
+<div class="eyebrow">03 &nbsp; / &nbsp; Results</div>
+<div class="sectionhead"><h2>What the simulation showed</h2><p>In the featured run, the controller received ring positions with 0.5 mm of simulated error. Both feet supported the robot throughout the visible action.</p></div>
+<dl class="stats">
+<div><dt>Rings placed</dt><dd>6 <span>of 6</span></dd><p>Both pads held each ring throughout its planned carry.</p></div>
+<div><dt>Largest placement error</dt><dd>1.15 <span>mm</span></dd><p>Horizontal distance from a settled ring’s center to its pin.</p></div>
+<div><dt>Largest foot drift</dt><dd>0.09 <span>mm</span></dd><p>Horizontal shift at a sole corner after it first took weight.</p></div>
+</dl>
+<div class="test">
+<div><h3>How much does position error matter?</h3><p>The same robot repeated the sequence with different estimates of the rings’ starting positions. In the trial with 5 mm of error, only half the placements passed.</p></div>
+<div class="chart" role="group" aria-label="Placements passing each test out of six">
+<div class="row heading"><span>Starting position estimate</span><span>Placements passed</span></div>
+<div class="row"><span>0.5 mm error</span><span class="ticks" data-n="6"></span><b>6 / 6</b></div>
+<div class="row"><span>1.5 mm error</span><span class="ticks" data-n="6"></span><b>6 / 6</b></div>
+<div class="row"><span>5 mm error</span><span class="ticks" data-n="3"></span><b>3 / 6</b></div>
+<div class="row"><span>No correction</span><span class="ticks" data-n="5"></span><b>5 / 6</b></div>
+<p class="note">Four of nine trials shown. The rings started 3 mm from their planned positions in each row. Each result comes from a single run.</p>
+</div>
+</div>
+<details><summary>How were the motion and balance modeled?</summary><div>
+<p>Hand positions and action times were marked in one 848 × 480 recording. A planner converted the reaches into joint targets. MuJoCo simulated gravity, foot contact, 34 joint motors, four finger slides and six free rings. The pelvis moves freely. The robot balances in place without taking a step.</p>
+<p>Blender rendered the external camera, the head camera and both wrist cameras from the same 193 states. The source comparison uses a fifth, fitted camera. A separate replay from the initial state and motor commands reproduced all 9,793 physics samples exactly, including a half-second settling period before the video starts.</p>
+</div></details>
+<details><summary>What counted as a successful placement?</summary><div>
+<p>Both intended pads had to exert more than 0.05 N for over 98% of the planned carry. After release, the ring had to settle within 2 mm horizontally and 0.5 mm vertically of the target with less than 1.5° of tilt. Seven of nine trials passed all six placements.</p>
+<p>The outer buttons moved about 4.3 mm in the model. The center button stays untouched. The press stroke is outside the scope of this reconstruction.</p>
+</div></details>
+<details><summary>What remains uncertain?</summary><div>
+<p>The camera pose, machine dimensions, robot mass and finger friction are estimated. For 21 visible hand positions in the original footage, the median gap to the projected gripper center was 22.5 pixels. Those same observations helped build the scene.</p>
+<p>There is no recorded first-person view for comparison. The robot is a custom model with simplified collision shapes and unrestricted rotational joints. The simulation uses synthetic position measurements. Testing a perception system or transferring this motion to hardware would require new evidence.</p>
+</div></details>
+</section>
+</main>
+<footer><div class="wrap foot"><div><b>Reference and credits</b><p>The four-camera layout follows <a href="https://x.com/kratikl_/status/2132503533442482439" target="_blank" rel="noopener noreferrer">Kratik Lodha’s box-transfer demo</a>. This study reconstructs a different task from a third-person recording. Workshop lighting by <a href="https://polyhaven.com/a/industrial_workshop_foundry" target="_blank" rel="noopener noreferrer">Poly Haven</a>.</p></div><a href="#replay">Back to replay</a></div></footer>
+<script src="player.js"></script>
+</body></html>
