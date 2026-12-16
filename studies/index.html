@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#fcfcfb">
+  <title>From factory footage to robot POV · Motion studies</title>
+  <meta name="description" content="Two factory tasks reconstructed in MuJoCo and Blender. Compare a press-loading cycle and four torch passes from the original camera and the robot’s point of view.">
+  <meta property="og:title" content="From factory footage to robot POV">
+  <meta property="og:description" content="Compare the original press and torch recordings with two full-body robot simulations. Step through each grasp or switch to the robot’s head camera.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://alperenkonukbay.github.io/press-loading-reconstruction/studies/">
+  <meta property="og:image" content="https://alperenkonukbay.github.io/press-loading-reconstruction/studies/press/exo.jpg">
+  <meta property="og:image:alt" content="Side view of a simulated robot reaching into a three-station factory press">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23254edc' d='M2 9l14-7 14 7-14 7zM2 14l14 7 14-7v4l-14 7-14-7zM2 22l14 7 14-7v3l-14 7-14-7z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="results.js"></script>
+  <script defer src="player.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="logo" viewBox="0 0 32 32"><path d="M2 9 16 2l14 7-14 7z" stroke="none" fill="currentColor"/><path stroke-width="2.8" d="m3 15 13 6.5L29 15M3 22l13 6.5L29 22"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5.5 3.5c0-.8.9-1.2 1.6-.8l14.1 8.5a1 1 0 0 1 0 1.6L7.1 21.3c-.7.4-1.6 0-1.6-.8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/></g></symbol>
+    <symbol id="previous" viewBox="0 0 24 24"><path d="M5 4v16m14-15L8 12l11 7Z"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M19 4v16M5 5l11 7-11 7Z"/></symbol>
+    <symbol id="full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></symbol>
+    <symbol id="focus" viewBox="0 0 24 24"><path d="M13 4h7v7M4 13v7h7M20 4l-7 7M4 20l7-7"/></symbol>
+    <symbol id="smaller" viewBox="0 0 24 24"><path d="M10 4v6H4m16 4h-6v6m0-6 7 7M3 3l7 7"/></symbol>
+    <symbol id="compare" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></symbol>
+    <symbol id="matched" viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4"/><circle cx="12" cy="12" r="4.2"/></symbol>
+    <symbol id="exo" viewBox="0 0 24 24"><path d="M4 7h3.5l1.8-3h5.4l1.8 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="replay" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></symbol>
+    <symbol id="ego" viewBox="0 0 24 24"><path d="M1.5 12Q12-3.5 22.5 12 12 27.5 1.5 12Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 2.5-2.5a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.5 2.5a4.25 4.25 0 0 1-6-6L7 11"/></symbol>
+  </svg>
+  <header id="top"><div class="wrap nav">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>Motion studies</a>
+    <nav aria-label="On this page"><a href="#press">Press loading</a><a href="#torch">Torch work</a><a href="#method">Method</a></nav>
+    <button type="button" id="share"><svg aria-hidden="true"><use href="#link"/></svg><span>Copy link</span></button>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>From factory footage <br>to robot POV</h1>
+      <p id="lede">We rebuilt two tasks from a single camera at each station. Compare the original recording with the view from the simulated robot’s head.</p>
+    </div>
+    <noscript>Turn on JavaScript for synchronized playback. You can also watch the two Blender renders directly, <a href="press/ego.mp4">press loading</a> and <a href="torch/ego.mp4">torch work</a>.</noscript>
+    <section class="study" id="press" aria-labelledby="press-title">
+      <div class="study-head">
+        <h2 id="press-title">Press loading</h2>
+        <p>Watch the hands move from the yellow trays to the three fixtures, then reach for the outer controls.</p>
+      </div>
+      <div class="viewer"></div>
+      <div class="notes">
+        <p><strong>What’s inferred</strong> The machine hides some transfers. In this reconstruction, the robot loads six rings and presses both outer controls. The recording ends before a full press cycle is visible.</p>
+        <p class="observation" hidden></p>
+      </div>
+    </section>
+    <section class="study" id="torch" aria-labelledby="torch-title">
+      <div class="study-head">
+        <h2 id="torch-title">Torch work</h2>
+        <p>Follow one housing through three passes on its side, a turn upright and a fourth pass over the upper rim.</p>
+      </div>
+      <div class="viewer"></div>
+      <div class="notes">
+        <p><strong>What’s inferred</strong> The worker’s glove moves close to the torch. We modeled that hand hovering, since contact is hard to see. The front row hides the release, so we assumed the housing settles on the bench.</p>
+        <p class="observation" hidden></p>
+      </div>
+    </section>
+    <section class="method" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">How we reconstructed the motion</h2>
+      <div class="textcolumns">
+        <div><h3>The same standing robot</h3><p>We estimated each camera angle, rebuilt each workstation and planned the reaches by hand. We reused the balance controller and adapted the grippers and motion plan for the torch task. MuJoCo simulates gravity, foot contact and grasping.</p></div>
+        <div><h3>A second view of the motion</h3><p>Blender renders the same simulated movement through several cameras. The matched angle helps check the fit against the recording. The robot POV is synthetic. There is no recorded first-person view for comparison.</p></div>
+        <div class="with-edit" hidden><h3>What the video edit changes</h3><p>The video model takes the robot POV as input and redraws the scene. It can change timing, contacts and even the number of parts. All physical checks below use the MuJoCo run before editing.</p></div>
+      </div>
+      <details>
+        <summary>What did the grip tests show?<svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+        <div class="textcolumns"><p><strong>Press loading</strong> In the featured simulation, all six rings reached their pins. The largest horizontal placement error was 1.15 mm relative to the modeled pins. With the grippers held open, the same reaches placed no rings. Across nine trials with small changes in starting position and targeting, seven placed all six rings.</p><p><strong>Torch work</strong> Five grasps moved the housing through the sequence. With the left gripper held open, the tool nudged the housing, but it never tipped onto its side. The flame is a visual effect. The simulation measures where the torch points and leaves heat transfer unmodeled.</p></div>
+      </details>
+      <details>
+        <summary>Which steps came from the footage?<svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+        <div class="textcolumns"><p><strong>Press loading</strong> The reaches and final move to the controls guide the timing. We inferred the loading order. The first pair goes to the left and center pins, two rings go to the right pin in succession, and the final pair goes to the left and center.</p><p><strong>Torch work</strong> The worker moves one casting through three side passes, stands it upright, then makes a rim pass. In the simulation both grippers start in place. The recording ends as the worker reaches back, before a second pickup can be confirmed.</p></div>
+      </details>
+      <details>
+        <summary>How close is the camera match?<svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+        <div class="textcolumns"><p><strong>Press loading</strong> Across 21 hand positions marked on the 848 × 480 recording, the median separation between the hand and projected gripper center was 22.5 pixels.</p><p><strong>Torch work</strong> On the 720 × 400 recording, median differences were 2.1 pixels at the upright rim and 11.6 at the flame tip. The gripper centers differed from the glove centers by 24.8 and 30.0 pixels.</p></div>
+        <p>These measurements use the same recordings that guided the reconstruction. They cannot verify depth, real-world accuracy or autonomous performance on a new task.</p>
+      </details>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>MuJoCo physics · Blender rendering<span class="with-edit" hidden> · Video editing on fal</span></span><a href="#top">Back to top</a></div></footer>
+</body>
+</html>

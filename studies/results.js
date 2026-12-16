@@ -1,0 +1,1 @@
+window.studyResults={press:[],torch:[]};
