@@ -35,17 +35,24 @@ h2{font-size:clamp(2rem,2.8vw,2.7rem);line-height:1.09;letter-spacing:-.052em;fo
 .study-head p{max-width:76ch;text-align:right}
 .tools{justify-content:space-between;gap:.8rem;margin-bottom:11px;flex-wrap:wrap}
 .views{gap:.25rem;flex-wrap:wrap}
-.views button,.choose select,.duration{font-size:.9rem;line-height:1.2}
+.views button,.choose button,.duration{font-size:.9rem;line-height:1.2}
 .views button{border-radius:6px;letter-spacing:-.012em;gap:.48rem;padding:9px 12px;white-space:nowrap;color:#4a5462;font-weight:530}
 .views button:hover{background:#eef0f3;color:var(--ink)}
 .views button[aria-pressed=true]{background:var(--blue);color:#fff}
 .views svg{height:1rem;width:1rem}
 .more{gap:14px}
 .duration{font-family:var(--mono);font-size:.82rem;color:#636d7b}
-.choose{position:relative}
-.choose select,.rate select{appearance:none;-webkit-appearance:none;border:0;outline-offset:2px;border-radius:5px;padding:.5rem 1.75rem .5rem .65rem;line-height:1.2;background:transparent;color:inherit;font-weight:530}
-.choose select{background:white;border:1px solid #cdd4dd;color:#313d52}
-.choose svg,.rate svg{pointer-events:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:.95rem;height:.95rem}
+.choose{isolation:isolate;border:1px solid #c6cfdb;border-radius:7px;background:#fff;gap:0}
+.choose button{flex:1 1 auto;white-space:nowrap;color:#354355;font-weight:530;letter-spacing:-.012em;padding:9px 13px;position:relative}
+.choose button:first-child{border-radius:6px 0 0 6px}
+.choose button:last-child{border-radius:0 6px 6px 0}
+.choose button+button{border-left:1px solid #c6cfdb}
+.choose button:hover{color:var(--blue);background:#f3f6fa}
+.choose button[aria-pressed=true]{background:var(--subtle);color:#183eaf;box-shadow:0 0 0 1px #4266d7;z-index:1}
+.choose button:focus-visible{z-index:2}
+.more:has(.choose) .duration{display:none}
+.rate select{appearance:none;-webkit-appearance:none;border:0;outline-offset:2px;border-radius:5px;padding:.5rem 1.75rem .5rem .65rem;line-height:1.2;background:transparent;color:inherit;font-weight:530}
+.rate svg{pointer-events:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:.95rem;height:.95rem}
 .stage{display:block;position:relative;overflow:hidden;border-radius:10px;background:var(--dark);color:#fff;isolation:isolate;color-scheme:dark}
 .panels{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:2px;background:#303a48}
 .panel{min-width:0;background:#0c1016;position:relative}
@@ -53,6 +60,8 @@ h2{font-size:clamp(2rem,2.8vw,2.7rem);line-height:1.09;letter-spacing:-.052em;fo
 .panel-header i{display:inline-block;border-radius:50%;width:7px;height:7px;flex:none;background:#83abff}
 .panel[data-id=source] i{background:#e8ecf2}
 .panel.generated i{background:#76debe}
+.film-title{font-weight:inherit}
+.generated .film-title:after{content:" · fal"}
 .panel-header span{color:#b6c0d0;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-left:.1rem}
 .pack{gap:2px;margin-left:auto}
 .pack button,.stage .pack a,.transport button{height:34px;width:34px;display:grid;place-items:center;border-radius:5px;color:#e2e8f2;flex:none;transition:background .15s}
@@ -99,6 +108,7 @@ body:has(.expanded){overflow:hidden}
 .step:focus-visible{outline-offset:-4px}
 .notes,.textcolumns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(23rem,100%),1fr));gap:1.4rem 3.8rem}
 .notes{margin-top:1.3rem}
+.notes:has(.added-observation){grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem 2rem}
 .notes p:only-child,.notes p:first-child:has(+[hidden]){max-width:105ch}
 .notes strong,.method strong{font-weight:610;color:#232a35;margin-right:.32em}
 .method{padding-top:clamp(24px,2.8vw,44px)}
@@ -120,6 +130,12 @@ noscript a{color:var(--blue);text-decoration:underline}
 @media(max-width:1320px){
  .step{flex-direction:column;align-items:start;gap:.33rem;padding:.82rem}
  .study-head p{max-width:63ch}
+}
+@media(min-width:741px) and (max-width:1150px){
+ .generated .film-title:after{content:none}
+ .tools:has(.choose) .views svg{display:none}
+ .tools:has(.choose) .views button{padding-inline:9px}
+ .choose button{padding-inline:10px;font-size:.86rem}
 }
 @media(max-width:1080px){
  .intro{grid-template-columns:1.1fr 1fr;gap:3%}
@@ -143,6 +159,7 @@ noscript a{color:var(--blue);text-decoration:underline}
  .study-head{display:block;margin-bottom:1.15rem}
  .study-head p{max-width:68ch;text-align:left;margin-top:.65rem}
  .notes{grid-template-columns:1fr;gap:.6rem}
+ .notes:has(.added-observation){grid-template-columns:1fr;gap:.65rem}
  .panel-header{height:37px}
  .panels[data-count="3"] .panel-header i{display:none}
  .panels[data-count="3"] .pack a{display:none}
@@ -167,13 +184,14 @@ noscript a{color:var(--blue);text-decoration:underline}
  .study{padding-block:1.35rem 2.4rem}
  .study-head p{margin-top:.53rem}
  .views{width:100%;gap:4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .views:has([data-view=ai]){grid-template-columns:repeat(3,minmax(0,1fr))}
  .views button{padding:.59rem .12rem;justify-content:center;font-size:.825rem;letter-spacing:-.022em;background:#edf0f4}
  .views button svg{display:none}
  .tools{margin-bottom:9px;gap:8px;display:grid;grid-template-columns:1fr}
  .views button{overflow:hidden}
  .more:not(:has(.choose)){display:none}
  .choose{width:100%}
- .choose select{width:100%;font-size:.89rem}
+ .choose button{font-size:.88rem;padding-inline:.6rem;flex:1}
  .panels{grid-template-columns:1fr}
  .panel-header{padding-inline:12px 5px;height:34px;gap:.52rem}
  .panels[data-count="3"] .panel-header i{display:block}
@@ -240,3 +258,12 @@ noscript a{color:var(--blue);text-decoration:underline}
 .overview span{font-weight:420;font-size:.86rem;color:var(--quiet);margin-left:.18rem;font-variant-numeric:tabular-nums}
 .overview:hover{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:365px){.overview{font-size:.83rem;gap:.3rem}.overview span{font-size:.76rem}}
+.method details .recipe{margin:0 0 1.2rem;max-width:92ch}
+
+.baseline{padding-bottom:1.35rem;margin-top:-1.35rem}
+@media(min-width:901px) and (max-height:850px){
+ .intro{padding-block:clamp(1.4rem,3.75vh,2.1rem)}
+ .study{padding-top:1.32rem}
+ .study-head{margin-bottom:1.02rem}
+ .intro h1{font-size:clamp(2.75rem,4.7vw,4.2rem)}
+}

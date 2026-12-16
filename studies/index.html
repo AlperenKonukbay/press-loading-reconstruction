@@ -15,9 +15,9 @@
   <meta property="og:image:alt" content="Side view of a simulated robot reaching into a three-station factory press">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23254edc' d='M2 9l14-7 14 7-14 7zM2 14l14 7 14-7v4l-14 7-14-7zM2 22l14 7 14-7v3l-14 7-14-7z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=2">
-  <script defer src="results.js?v=2"></script>
-  <script defer src="player.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="results.js?v=3"></script>
+  <script defer src="player.js?v=3"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -47,14 +47,14 @@
     <div class="intro">
       <h1>From factory footage <br>to robot POV</h1>
       <div class="summary"><p id="lede">We rebuilt two tasks from a single camera at each station. Compare the original recording with the view from the simulated robot’s head.</p>
-        <a class="overview" href="overview.mp4" download="Factory-motion-studies.mp4" aria-label="Download both original and simulated views as one 26-second MP4"><svg aria-hidden="true"><use href="#download"/></svg>Download both studies <span>26 s · 15.7 MB</span></a>
+        <a class="overview" href="factory-comparison.mp4" download="Factory-comparison.mp4" aria-label="Download both studies with original footage, Blender and Seedance in one MP4"><svg aria-hidden="true"><use href="#download"/></svg>Download the comparison <span>26 s · 15.2 MB</span></a>
       </div>
     </div>
     <noscript>Turn on JavaScript for synchronized playback. You can also watch the two Blender renders directly, <a href="press/ego.mp4">press loading</a> and <a href="torch/ego.mp4">torch work</a>.</noscript>
     <section class="study" id="press" aria-labelledby="press-title">
       <div class="study-head">
         <h2 id="press-title">Press loading</h2>
-        <p>Watch the hands move from the yellow trays to the three fixtures, then reach for the outer controls.</p>
+        <p>Follow the hands from the trays to the press, then to both controls.</p>
       </div>
       <div class="viewer"></div>
       <div class="notes">
@@ -78,8 +78,15 @@
       <div class="textcolumns">
         <div><h3>The same standing robot</h3><p>We estimated each camera angle, rebuilt each workstation and planned the reaches by hand. We reused the balance controller and adapted the grippers and motion plan for the torch task. MuJoCo simulates gravity, foot contact and grasping.</p></div>
         <div><h3>A second view of the motion</h3><p>Blender renders the same simulated movement through several cameras. The matched angle helps check the fit against the recording. The robot POV is synthetic. There is no recorded first-person view for comparison.</p></div>
-        <div class="with-edit" hidden><h3>What the video edit changes</h3><p>The video model takes the robot POV as input and redraws the scene. It can change timing, contacts and even the number of parts. All physical checks below use the MuJoCo run before editing.</p></div>
+        <div class="with-edit" hidden><h3>What the video edit changes</h3><p>Kling and Seedance redraw the same Blender video. Select AI edits to compare both with the original render. A model can change contacts or the number of parts. All physical checks below come from MuJoCo, before editing.</p></div>
       </div>
+      <p class="baseline"><a class="overview" href="overview.mp4" download="Factory-motion-studies.mp4"><svg aria-hidden="true"><use href="#download"/></svg>Download the footage and Blender views only <span>26 s · 15.7 MB</span></a></p>
+      <details class="with-edit" hidden>
+        <summary>What did the video models receive?<svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+        <p class="recipe">We gave Kling 4.0 and Seedance 2.5 the same full-length Blender head-camera render and the same prompt for each task. Both ran on fal at 1080p. The original factory recordings stayed out of these requests. Each edit is a separate generation.</p>
+        <p class="recipe">For comparison, we matched each edit’s playback length to its recording with a single speed adjustment. The press edits ran 8.04 seconds for Kling and 7.71 for Seedance. Both torch edits ran 18.04 seconds. Individual movements can still lead or lag. We chose Seedance as the default because its framing and timing followed Blender more closely in these two examples.</p>
+        <div class="textcolumns"><p><strong>Press prompt</strong>“Make @Video1 look like genuine first-person factory camera footage. Keep the same continuous take, timing, two white robot grippers and every contact. Move six metal rings from the yellow trays to the three press stations in the same order and finish on the two outside controls. Preserve the layout and part count. Real worn steel, subtle scuffs, natural overhead light and contact shadows.”</p><p><strong>Torch prompt</strong>“Make @Video1 look like genuine first-person factory camera footage. Keep the same continuous take, timing, two white robot grippers and every contact. One gripper holds the lit torch. The other tips and turns one cast housing for three side passes, stands it upright for a fourth pass at the rim, then sets it aside. Preserve the layout and part count. Real worn steel, subtle scuffs, natural overhead light and contact shadows.”</p></div>
+      </details>
       <details>
         <summary>What did the grip tests show?<svg aria-hidden="true"><use href="#chevron"/></svg></summary>
         <div class="textcolumns"><p><strong>Press loading</strong> In the featured simulation, all six rings reached their pins. The largest horizontal placement error was 1.15 mm relative to the modeled pins. With the grippers held open, the same reaches placed no rings. Across nine trials with small changes in starting position and targeting, seven placed all six rings.</p><p><strong>Torch work</strong> Five grasps moved the housing through the sequence. With the left gripper held open, the tool nudged the housing, but it never tipped onto its side. The flame is a visual effect. The simulation measures where the torch points and leaves heat transfer unmodeled.</p></div>

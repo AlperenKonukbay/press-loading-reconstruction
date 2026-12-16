@@ -10,13 +10,15 @@
       steps: [[0, "Tip & slide"], [22, "First pass"], [48, "Second pass"], [79, "Third pass"], [101, "Turn upright"], [128, "Rim pass"], [147, "Set aside"], [177, "Reach back"]]
     }
   };
-  const views = {compare: "Compare", matched: "Matched", ego: "Robot POV", exo: "External", replay: "All views"};
+  const views = {compare: "Compare", ai: "AI edits", matched: "Matched", ego: "Robot POV", exo: "External", replay: "Replay"};
   const titles = {
     source: ["Original footage", ""], ego: ["Robot POV", "Blender"], edit: ["Video edit", "fal"],
     matched: ["Original at left", "Matched render at right"], exo: ["External view", "Blender"],
     replay: ["Multi-camera replay", ""]
   };
-  const icon = name => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
+  const icon = name => name === "ai"
+    ? '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>'
+    : '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
   const button = (act, name, title) => '<button type="button" data-act="' + act + '" aria-label="' + title + '" title="' + title + '">' + icon(name) + '</button>';
   const label = (control, name, text) => {
     control.innerHTML = icon(name);
@@ -38,7 +40,9 @@
     const duration = frames / fps;
     const seconds = f => (f / fps).toFixed(2);
     const end = frames - 1;
-    const modes = Object.entries(views).map(([k, v]) => '<button type="button" data-view="' + k + '">' + icon(k) + v + '</button>').join("");
+    const modes = Object.entries(views)
+      .filter(([k]) => k !== "ai" || edits.length > 1)
+      .map(([k, v]) => '<button type="button" data-view="' + k + '">' + icon(k) + v + '</button>').join("");
     const cues = steps.map(([f, name]) => '<button type="button" class="step" data-frame="' + f + '"><time datetime="PT' + seconds(f) + 'S">' + seconds(f) + ' s</time><span>' + name + '</span></button>').join("");
     root.innerHTML = '<div class="tools"><div class="views" role="group" aria-label="' + title + ' camera views">' + modes + '</div>' +
       '<div class="more"><span class="duration">' + duration.toFixed(2) + ' s · ' + frames + ' frames</span></div></div>' +
@@ -61,8 +65,9 @@
     const buttons = [...root.querySelectorAll("[data-view]")];
     const markers = [...root.querySelectorAll(".step")];
     let mode = "compare", variant = 0, current = 0, marker = -1, playing = false, tick = 0, sequence = 0, videos = [];
-    const chosen = () => edits[variant];
-    const filename = key => key === "edit" ? chosen().file.replace(/\.mp4$/i, "") : key;
+    let backTo = "compare", focusVariant = 0;
+    const pickers = [];
+    const modelName = i => edits[i].label || "Edit " + (i + 1);
     const players = () => videos.filter(v => !v.error);
     const setTime = (v, sec) => {
       if (v.readyState && !v.error) v.currentTime = clamp(sec, v.duration - .001);
@@ -128,19 +133,27 @@
       tick = requestAnimationFrame(sync);
     }
     const toggle = () => playing ? pause() : play();
-    function panel(key) {
-      const base = id + "/" + filename(key);
+    function panel(key, index) {
+      const isEdit = key === "edit";
+      const filename = isEdit ? edits[index].file.replace(/\.mp4$/i, "") : key;
+      const base = id + "/" + filename;
       const [name, credit] = titles[key];
-      const sub = key === "edit" ? "fal · " + (chosen().label || "Video edit") : credit;
+      const sub = isEdit ? modelName(index) : credit;
       const item = document.createElement("div");
-      item.className = "panel " + id + (key === "edit" ? " generated" : "");
+      item.className = "panel " + id + (isEdit ? " generated" : "");
       item.dataset.id = key;
-      const compare = mode === "compare";
-      const focus = compare ? "Focus on " + name.toLowerCase() : "Back to comparison";
+      if (isEdit) item.dataset.edit = String(index);
+      const compare = mode === "compare" || mode === "ai";
+      const focus = compare ? "Focus on " + name.toLowerCase() : backTo === "ai" ? "Back to AI edits" : "Back to comparison";
       const path = base + ".mp4";
-      item.innerHTML = '<div class="panel-header"><i></i>' + name + '<span></span><div class="pack">' +
-        '<a href="' + path + '" download="' + id + '-' + filename(key) + '.mp4" title="Download ' + name.toLowerCase() + '" aria-label="Download ' + name.toLowerCase() + '">' + icon("download") + '</a>' +
+      item.innerHTML = '<div class="panel-header"><i></i><b class="film-title">' + name + '</b><span></span><div class="pack">' +
+        '<a href="' + path + '" download="' + id + '-' + filename + '.mp4" title="Download ' + name.toLowerCase() + '" aria-label="Download ' + name.toLowerCase() + '">' + icon("download") + '</a>' +
         button("focus", compare ? "focus" : "smaller", focus) + '</div></div><div class="media"></div>';
+      if (isEdit) {
+        const download = item.querySelector(".pack a");
+        download.setAttribute("aria-label", download.title = "Download " + modelName(index) + " edit");
+        if (compare) label(item.querySelector(".pack button"), "focus", "Focus on " + modelName(index) + " edit");
+      }
       const subhead = item.querySelector(".panel-header span");
       if (sub) subhead.textContent = subhead.title = sub;
       else subhead.remove();
@@ -149,7 +162,7 @@
       video.muted = video.defaultMuted = video.playsInline = true;
       video.preload = "metadata";
       video.poster = base + ".jpg";
-      video.setAttribute("aria-label", title + " · " + name + (sub ? " · " + sub : ""));
+      video.setAttribute("aria-label", title + " · " + name + (isEdit ? " on fal" : "") + (sub ? " · " + sub : ""));
       video.addEventListener("loadedmetadata", () => {
         if (current && videos.includes(video)) setTime(video, current / fps + .002);
         video.playbackRate = Number(rate.value);
@@ -164,21 +177,36 @@
       videos.push(video);
       return item;
     }
-    function render(view) {
+    function render(view, parentView = "compare", editIndex = variant) {
       const resume = playing;
       pause(false);
       videos = [];
       mode = view;
-      const keys = view === "compare" ? ["source", "ego", ...(edits.length ? ["edit"] : [])] : [view];
-      panels.style.setProperty("--columns", keys.length);
-      panels.dataset.count = String(keys.length);
-      panels.replaceChildren(...keys.map(panel));
+      backTo = parentView;
+      focusVariant = editIndex;
+      const films = view === "compare" ? [["source"], ["ego"], ...(edits.length ? [["edit", variant]] : [])]
+        : view === "ai" ? [["ego"], ["edit", 0], ["edit", 1]] : [[view, editIndex]];
+      panels.style.setProperty("--columns", films.length);
+      panels.dataset.count = String(films.length);
+      panels.replaceChildren(...films.map(([key, index]) => panel(key, index)));
       for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.view === mode));
-      note.hidden = !(chosen()?.note && keys.includes("edit"));
-      if (!note.hidden) {
+      for (const [i, b] of pickers.entries()) {
+        const selected = (mode === "compare" && i === variant) || (mode === "edit" && i === focusVariant);
+        b.setAttribute("aria-pressed", String(selected));
+      }
+      const observed = films.filter(([key, i]) => key === "edit" && edits[i].note);
+      section.querySelectorAll(".added-observation").forEach(p => p.remove());
+      note.hidden = !observed.length;
+      note.replaceChildren();
+      for (const [n, [, i]] of observed.entries()) {
+        const p = n ? document.createElement("p") : note;
+        if (n) {
+          p.className = "observation added-observation";
+          note.after(p);
+        }
         const heading = document.createElement("strong");
-        heading.textContent = chosen().label || "Video edit";
-        note.replaceChildren(heading, " " + chosen().note);
+        heading.textContent = modelName(i);
+        p.append(heading, " " + edits[i].note);
       }
       display(current);
       if (resume) play();
@@ -186,13 +214,22 @@
     if (edits.length > 1) {
       const choose = document.createElement("div");
       choose.className = "choose";
-      choose.innerHTML = '<select aria-label="Choose a video edit for ' + title.toLowerCase() + '"></select>' + icon("chevron");
-      const select = choose.firstChild;
-      edits.forEach((entry, i) => select.add(new Option("Edit · " + (entry.label || (i + 1)), i)));
-      select.onchange = () => {
-        variant = select.selectedIndex;
-        render(mode === "edit" ? "edit" : "compare");
-      };
+      choose.setAttribute("role", "group");
+      choose.setAttribute("aria-label", "Choose the video edit for " + title.toLowerCase());
+      edits.forEach((entry, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = modelName(i);
+        b.title = "Compare " + modelName(i) + " with the original and robot view";
+        b.dataset.variant = String(i);
+        b.onclick = () => {
+          if ((mode === "compare" && variant === i) || (mode === "edit" && focusVariant === i)) return;
+          variant = i;
+          render(mode === "edit" ? "edit" : "compare", mode === "edit" ? backTo : "compare");
+        };
+        pickers.push(b);
+        choose.append(b);
+      });
       $(".more").append(choose);
     }
     function fullStatus() {
@@ -239,8 +276,9 @@
         case "next": seek(current + 1); break;
         case "full": full(); break;
         case "focus": {
-          const key = b.closest(".panel").dataset.id;
-          render(mode === "compare" ? key : "compare");
+          const item = b.closest(".panel");
+          if (mode === "compare" || mode === "ai") render(item.dataset.id, mode, Number(item.dataset.edit ?? variant));
+          else render(backTo);
           stage.focus({preventScroll: true});
           break;
         }
@@ -252,7 +290,7 @@
   for (const [id, config] of Object.entries(studies)) setup(id, config);
   if (hasEdit) {
     document.querySelectorAll(".with-edit").forEach(el => { el.hidden = false; });
-    document.getElementById("lede").textContent = "We rebuilt two tasks from a single camera at each station. Play the original footage, the simulated robot’s view and the AI video edit on one timeline.";
+    document.getElementById("lede").textContent = "We rebuilt two tasks from a single camera at each station. Compare the original footage, the robot’s view in Blender and the AI edits on one timeline.";
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden && active) active(); });
   const share = document.getElementById("share");
