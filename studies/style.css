@@ -234,3 +234,9 @@ noscript a{color:var(--blue);text-decoration:underline}
  #torch .step{flex-direction:column}
  .views button{font-size:.71rem}
 }
+
+.overview{display:inline-flex;align-items:center;gap:.45rem;margin-top:.82rem;font-weight:560;color:var(--blue);font-size:.94rem;letter-spacing:-.012em;flex-wrap:wrap}
+.overview svg{height:1rem;width:1rem}
+.overview span{font-weight:420;font-size:.86rem;color:var(--quiet);margin-left:.18rem;font-variant-numeric:tabular-nums}
+.overview:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:365px){.overview{font-size:.83rem;gap:.3rem}.overview span{font-size:.76rem}}

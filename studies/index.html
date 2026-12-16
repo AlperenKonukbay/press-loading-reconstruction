@@ -15,8 +15,8 @@
   <meta property="og:image:alt" content="Side view of a simulated robot reaching into a three-station factory press">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23254edc' d='M2 9l14-7 14 7-14 7zM2 14l14 7 14-7v4l-14 7-14-7zM2 22l14 7 14-7v3l-14 7-14-7z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="results.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="results.js?v=2"></script>
   <script defer src="player.js"></script>
 </head>
 <body>
@@ -46,7 +46,9 @@
   <main class="wrap">
     <div class="intro">
       <h1>From factory footage <br>to robot POV</h1>
-      <p id="lede">We rebuilt two tasks from a single camera at each station. Compare the original recording with the view from the simulated robot’s head.</p>
+      <div class="summary"><p id="lede">We rebuilt two tasks from a single camera at each station. Compare the original recording with the view from the simulated robot’s head.</p>
+        <a class="overview" href="overview.mp4" download="Factory-motion-studies.mp4" aria-label="Download both original and simulated views as one 26-second MP4"><svg aria-hidden="true"><use href="#download"/></svg>Download both studies <span>26 s · 15.7 MB</span></a>
+      </div>
     </div>
     <noscript>Turn on JavaScript for synchronized playback. You can also watch the two Blender renders directly, <a href="press/ego.mp4">press loading</a> and <a href="torch/ego.mp4">torch work</a>.</noscript>
     <section class="study" id="press" aria-labelledby="press-title">
